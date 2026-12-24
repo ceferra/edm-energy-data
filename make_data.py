@@ -34,6 +34,7 @@ def ask(url, waits, **params):
             problem = repr(e)[:200]
         if wait is None:
             raise RuntimeError(f"{url}: {problem}")
+        print(f"{url}: {problem}. Again in {wait} s", flush=True)
         time.sleep(wait)
 
 
@@ -44,9 +45,10 @@ def ree(table, start, end, size=150, waits=()):
         last = min(end, first + size * DAY)
         try:
             answer = ask(f"https://apidatos.ree.es/es/datos/{table}", waits, start_date=f"{first}T00:00", end_date=f"{last}T23:59", time_trunc="day")
-        except RuntimeError:
+        except RuntimeError as problem:
             if size == 30:
                 raise
+            print(f"{problem}. Now month by month", flush=True)
             return ree(table, start, end, 30, (5, 20, 60))       # many days at once are too much for it: month by month
         part = pd.DataFrame({s["type"]: {v["datetime"][:10]: v["value"] for v in s["attributes"]["values"]} for s in answer["included"]}).sort_index()
         parts.append(part[str(first):str(last)])                 # some series bring days that nobody asked for, half empty
@@ -86,9 +88,11 @@ def forecasts(start, end, tomorrow=False):
 
 def main(today):
     base = pd.read_csv(HERE / "source" / "base.csv", index_col="date")
-    start = dt.date.fromisoformat(base.index[-1]) + DAY
+    start, clock = dt.date.fromisoformat(base.index[-1]) + DAY, time.time()
     weather = pd.concat([forecasts(start, today), forecasts(today + DAY, today + DAY, tomorrow=True)])
+    print(f"The weather, from {start}: {time.time() - clock:.0f} s", flush=True)
     known = electricity(start, today - DAY)
+    print(f"With the electricity: {time.time() - clock:.0f} s", flush=True)
     days = pd.concat([base, known.join(weather, how="right")[base.columns]])
     days.to_csv(HERE / "data.csv", index_label="date")
     print(f"data.csv: {len(days)} days, from {days.index[0]} to {days.index[-1]}; the last one with its electricity is {days['demand'].last_valid_index()}")
