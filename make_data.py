@@ -26,7 +26,7 @@ def ask(url, waits, **params):
     """The answer of a public service. They are free and sometimes busy: waits says how many seconds to wait before each new try."""
     for wait in (*waits, None):
         try:
-            r = requests.get(url, params=params, timeout=60)
+            r = requests.get(url, params=params, timeout=30)
             if r.ok:
                 return r.json()
             problem = f"{r.status_code} {r.text[:100]}"
@@ -75,14 +75,15 @@ def electricity(start, end):
 def forecasts(start, end, tomorrow=False):
     """The weather of each day at each place, as it was forecast the day before."""
     host, suffix = ("api", "") if tomorrow else ("previous-runs-api", "_previous_day1")
+    lat, lon = (",".join(map(str, numbers)) for numbers in zip(*PLACES.values()))
+    answers = ask(f"https://{host}.open-meteo.com/v1/forecast", (5, 20, 60, 60), latitude=lat, longitude=lon, start_date=str(start), end_date=str(end),
+                  hourly=",".join(v + suffix for v in WEATHER.values()), timezone="Europe/Madrid")
     out = {}
-    for place, (lat, lon) in PLACES.items():
-        hours = ask(f"https://{host}.open-meteo.com/v1/forecast", (5, 20, 60), latitude=lat, longitude=lon, start_date=str(start), end_date=str(end),
-                    hourly=",".join(v + suffix for v in WEATHER.values()), timezone="Europe/Madrid")["hourly"]
+    for place, answer in zip(PLACES, answers, strict=True):      # all the places at once, in the order in which we ask for them
+        hours = answer["hourly"]
         days = pd.DataFrame(hours).groupby(lambda i: hours["time"][i][:10])
         for name, column in WEATHER.items():
             out[f"{name}_{place}"] = days[column + suffix].mean().round(DECIMALS[name])
-        time.sleep(1)                                            # one at a time: it does not like to be hurried
     return pd.DataFrame(out)[[f"{name}_{place}" for name in WEATHER for place in PLACES]]
 
 
