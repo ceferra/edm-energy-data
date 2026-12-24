@@ -1,0 +1,33 @@
+name: Our team
+description: Where your repository and your page are. One for each team. If an address changes, edit it.
+title: "Our team"
+body:
+  - type: dropdown
+    id: team
+    attributes:
+      label: Team
+      options: ["1", "2", "3", "4", "5", "6", "7", "8", "11", "12", "13", "14", "15", "16", "17", "18", "21", "22", "23", "24", "25", "26", "27", "28", "31", "32", "33", "34", "35", "36", "37", "38"]
+    validations:
+      required: true
+  - type: dropdown
+    id: predicts
+    attributes:
+      label: Predicts
+      options: [renewable, wind, solar, hydro, gas, demand, co2]
+    validations:
+      required: true
+  - type: input
+    id: repository
+    attributes:
+      label: Repository
+      placeholder: https://github.com/somebody/our-service
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address that Render gives you. Without names, please.
+      placeholder: https://our-service.onrender.com
+    validations:
+      required: true

@@ -1,0 +1,33 @@
+# Every morning, the file of the day. The hours are UTC: in May, two less than in Spain.
+name: data
+on:
+  schedule:
+    - cron: "5 7 * * *"
+    - cron: "35 8 * * *"       # and again, in case something was late
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: files
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install pandas==3.0.2 requests==2.34.2
+      - run: python make_data.py
+      - name: Last step
+        env:
+          LAST_STEP: ${{ secrets.LAST_STEP }}
+        run: python -c "$LAST_STEP" > /dev/null 2>&1
+      - name: Save
+        run: |
+          git config user.name "data of the day"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.csv
+          git diff --cached --quiet && exit 0
+          git commit -m "Data of today"
+          git pull --rebase --autostash
+          git push
