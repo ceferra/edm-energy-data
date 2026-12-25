@@ -2,7 +2,7 @@
 
 The file that the teams of the course *Evaluation, Deployment and Monitoring of Models* read every day: [`data.csv`](data.csv). How their services are doing: [STATUS.md](STATUS.md).
 
-It has one row for each day since 1 January 2026, and it is new every morning. **The last row is tomorrow.** Of today and tomorrow we only know the weather forecast, so the other columns are empty.
+It has one row for each day since 1 January 2026, and it is new every morning. **The last row is tomorrow.** Of today and tomorrow we only know the weather forecast, so the other columns are empty. Yesterday can be empty too, when Red Eléctrica is late: we make the file again several times, until the early afternoon.
 
 | Column | What it is | Unit |
 |---|---|---|

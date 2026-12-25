@@ -2,8 +2,7 @@
 name: data
 on:
   schedule:
-    - cron: "5 7 * * *"
-    - cron: "35 8 * * *"       # and again, in case something was late
+    - cron: "17 4,6,8,10,12 * * *"      # five times, because GitHub is sometimes hours late, and so are the sources
   workflow_dispatch:
 permissions:
   contents: write
