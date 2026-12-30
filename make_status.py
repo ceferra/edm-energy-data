@@ -115,5 +115,5 @@ def main(evening):
 
 if __name__ == "__main__":
     today = os.environ.get("TODAY")
-    # after midnight it is still the evening before: GitHub is sometimes late
-    main(dt.date.fromisoformat(today) if today else (dt.datetime.now(ZoneInfo("Europe/Madrid")) - dt.timedelta(hours=6)).date())
+    # until noon it is still the evening before: GitHub is sometimes many hours late
+    main(dt.date.fromisoformat(today) if today else (dt.datetime.now(ZoneInfo("Europe/Madrid")) - dt.timedelta(hours=12)).date())
